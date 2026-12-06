@@ -1,0 +1,18 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import quad
+R, tE, tD = 8.314, 240, 315
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.5))
+ranges = [(0.1, 150, 'Low Temp'), (350, 500, 'High Temp'), (0.1, 600, 'Ovarall')]
+for i, (a, b, title) in enumerate(ranges):
+    T = np.linspace(a, b, 200)
+    DP = np.full_like(T, 3*R)
+    E = 3*R * (tE/T)**2 * np.exp(tE/T) / (np.exp(tE/T) - 1)**2
+    D = [9*R * (t/tD)**3 * quad(lambda x: x**4*np.exp(x)/(np.exp(x)-1)**2, 0, tD/t)[0] for t in T]
+    ax[i].plot(T, DP, 'k--', label='Dulong-Petit')
+    ax[i].plot(T, E, 'r-', label='Einstein')
+    ax[i].plot(T, D, 'b-', label='Debye')
+    ax[i].set(title=title, xlabel='Temperature (K)', ylabel='Specific Heat Cv',ylim=(0, 26))
+    ax[i].legend()
+    ax[i].grid()
+plt.show()
